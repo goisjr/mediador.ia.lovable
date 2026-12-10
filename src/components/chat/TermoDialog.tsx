@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FileText, Printer, Copy, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,20 @@ const API_BASE = 'https://mediador.ia.br';
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const TermoDialog = ({ sessionId }: { sessionId: string }) => {
+const TermoDialog = ({ sessionId, checkKey }: { sessionId: string; checkKey: number }) => {
+  const [pronto, setPronto] = useState(false);
+  const [faltando, setFaltando] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!sessionId) { setPronto(false); return; }
+    let ativo = true;
+    fetch(`${API_BASE}/api/chat/${encodeURIComponent(sessionId)}/prontidao`)
+      .then((r) => r.json())
+      .then((d) => { if (ativo) { setPronto(!!d.pronto); setFaltando(d.faltando || []); } })
+      .catch(() => { if (ativo) setPronto(false); });
+    return () => { ativo = false; };
+  }, [sessionId, checkKey]);
+
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [termo, setTermo] = useState('');
@@ -23,7 +36,10 @@ const TermoDialog = ({ sessionId }: { sessionId: string }) => {
     try {
       const res = await fetch(`${API_BASE}/api/chat/${encodeURIComponent(sessionId)}/termo`);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Não foi possível gerar o documento.');
+      if (!res.ok) {
+        if (Array.isArray(data.faltando)) setFaltando(data.faltando);
+        throw new Error([data.error || 'Não foi possível gerar o documento.', ...(data.faltando || []).map((f: string) => `• ${f}`)].join('\n'));
+      }
       setTermo(data.termo || '');
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível gerar o documento.');
@@ -52,9 +68,20 @@ const TermoDialog = ({ sessionId }: { sessionId: string }) => {
 
   return (
     <>
-      <Button onClick={gerar} disabled={!sessionId} size="lg" className="ml-auto text-lg font-semibold gap-2">
-        <FileText className="w-6 h-6" /> Gerar Ata / Acordo
-      </Button>
+      <div className="ml-auto flex flex-col items-end">
+        <Button
+          onClick={gerar}
+          disabled={!sessionId || !pronto}
+          size="lg"
+          className="text-lg font-semibold gap-2"
+          title={pronto ? 'Gerar o documento' : faltando.join(' • ') || 'Disponível após a coleta dos dados'}
+        >
+          <FileText className="w-6 h-6" /> Gerar Ata / Acordo
+        </Button>
+        {!pronto && (
+          <span className="text-sm text-muted-foreground mt-1">Disponível após a coleta dos dados</span>
+        )}
+      </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
           <DialogHeader>
@@ -67,7 +94,7 @@ const TermoDialog = ({ sessionId }: { sessionId: string }) => {
                 <Loader2 className="w-6 h-6 animate-spin" /> Gerando documento...
               </div>
             )}
-            {erro && <p className="text-xl text-destructive">{erro}</p>}
+            {erro && <p className="text-xl text-destructive whitespace-pre-wrap">{erro}</p>}
             {termo && <div className="text-xl leading-relaxed whitespace-pre-wrap text-foreground">{termo}</div>}
           </div>
           <div className="flex flex-wrap gap-3 justify-end">

@@ -120,7 +120,7 @@ const Index = () => {
             Assistente de mediação e composição de litígios
           </p>
         </div>
-        <TermoDialog sessionId={sessionId} />
+        <TermoDialog sessionId={sessionId} checkKey={messages.length} />
       </header>
 
       <main className="flex-1 overflow-y-auto px-4 py-6">
