@@ -4,24 +4,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 
-const API_BASE = 'https://mediador.ia.br';
+import { API_BASE, authHeaders } from '@/lib/auth';
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const TermoDialog = ({ sessionId, checkKey }: { sessionId: string; checkKey: number }) => {
+const TermoDialog = ({ sessionId, token, checkKey }: { sessionId: string; token: string; checkKey: number }) => {
   const [pronto, setPronto] = useState(false);
   const [faltando, setFaltando] = useState<string[]>([]);
 
   useEffect(() => {
     if (!sessionId) { setPronto(false); return; }
     let ativo = true;
-    fetch(`${API_BASE}/api/chat/${encodeURIComponent(sessionId)}/prontidao`)
+    fetch(`${API_BASE}/api/chat/${encodeURIComponent(sessionId)}/prontidao`, { headers: authHeaders(token) })
       .then((r) => r.json())
       .then((d) => { if (ativo) { setPronto(!!d.pronto); setFaltando(d.faltando || []); } })
       .catch(() => { if (ativo) setPronto(false); });
     return () => { ativo = false; };
-  }, [sessionId, checkKey]);
+  }, [sessionId, token, checkKey]);
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -34,7 +34,7 @@ const TermoDialog = ({ sessionId, checkKey }: { sessionId: string; checkKey: num
     setErro('');
     setTermo('');
     try {
-      const res = await fetch(`${API_BASE}/api/chat/${encodeURIComponent(sessionId)}/termo`);
+      const res = await fetch(`${API_BASE}/api/chat/${encodeURIComponent(sessionId)}/termo`, { headers: authHeaders(token) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (Array.isArray(data.faltando)) setFaltando(data.faltando);
