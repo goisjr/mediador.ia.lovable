@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Scale } from 'lucide-react';
 import ChatBubble, { ChatMessage } from '@/components/chat/ChatBubble';
 import ChatInput from '@/components/chat/ChatInput';
+import TermoDialog from '@/components/chat/TermoDialog';
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: '1',
@@ -119,6 +120,7 @@ const Index = () => {
             Assistente de mediação e composição de litígios
           </p>
         </div>
+        <TermoDialog sessionId={sessionId} />
       </header>
 
       <main className="flex-1 overflow-y-auto px-4 py-6">
