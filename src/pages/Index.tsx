@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Scale } from 'lucide-react';
+import { Scale, Info } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import ChatBubble, { ChatMessage } from '@/components/chat/ChatBubble';
 import ChatInput from '@/components/chat/ChatInput';
 import TermoDialog from '@/components/chat/TermoDialog';
@@ -199,6 +201,17 @@ const Index = () => {
             Assistente de mediação e composição de litígios
           </p>
         </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              to="/saiba-mais"
+              className="ml-auto flex items-center gap-2 text-lg font-semibold text-primary px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors"
+            >
+              <Info className="w-6 h-6" /> Saiba mais
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent className="text-base">Entenda a mediação e o sistema mediador.ia.br</TooltipContent>
+        </Tooltip>
         <TermoDialog sessionId={sessionId} token={sessao?.token ?? ''} checkKey={messages.length} />
       </header>
 

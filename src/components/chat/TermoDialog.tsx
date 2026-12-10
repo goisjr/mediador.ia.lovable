@@ -68,7 +68,7 @@ const TermoDialog = ({ sessionId, token, checkKey }: { sessionId: string; token:
 
   return (
     <>
-      <div className="ml-auto flex flex-col items-end">
+      <div className="ml-3 flex flex-col items-end">
         <Button
           onClick={gerar}
           disabled={!sessionId || !pronto}
