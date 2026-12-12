@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Scale, Info } from 'lucide-react';
+import { Scale, Info, Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Link } from 'react-router-dom';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import ChatBubble, { ChatMessage } from '@/components/chat/ChatBubble';
 import ChatInput from '@/components/chat/ChatInput';
 import TermoDialog from '@/components/chat/TermoDialog';
@@ -189,11 +190,11 @@ const Index = () => {
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      <header className="border-b border-border bg-card px-6 py-4 flex items-center gap-3 shadow-sm">
+      <header className="border-b border-border bg-card px-4 sm:px-6 py-4 flex items-center gap-3 shadow-sm">
         <div className="bg-primary rounded-xl p-2">
           <Scale className="w-5 h-5 text-primary-foreground" />
         </div>
-        <div>
+        <div className="min-w-0">
           <h1 className="text-base font-semibold text-foreground leading-tight">
             Mediador IA
           </h1>
@@ -201,18 +202,27 @@ const Index = () => {
             Assistente de mediação e composição de litígios
           </p>
         </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Link
-              to="/saiba-mais"
-              className="ml-auto flex items-center gap-2 text-lg font-semibold text-primary px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors"
-            >
-              <Info className="w-6 h-6" /> Saiba mais
-            </Link>
-          </TooltipTrigger>
-          <TooltipContent className="text-base">Entenda a mediação e o sistema mediador.ia.br</TooltipContent>
-        </Tooltip>
-        <TermoDialog sessionId={sessionId} token={sessao?.token ?? ''} checkKey={messages.length} />
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="ml-auto h-12 w-12 shrink-0" aria-label="Abrir menu">
+              <Menu className="w-7 h-7" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-[85vw] max-w-sm">
+            <SheetHeader>
+              <SheetTitle className="text-2xl">Menu</SheetTitle>
+            </SheetHeader>
+            <div className="mt-6 flex flex-col gap-4">
+              <Button asChild size="lg" className="w-full justify-start h-14 text-lg font-semibold gap-3">
+                <Link to="/saiba-mais" title="Entenda a mediação e o sistema mediador.ia.br">
+                  <Info className="w-6 h-6" /> Saiba mais
+                </Link>
+              </Button>
+              <p className="text-sm text-muted-foreground -mt-2">Entenda a mediação e o sistema mediador.ia.br</p>
+              <TermoDialog sessionId={sessionId} token={sessao?.token ?? ''} checkKey={messages.length} />
+            </div>
+          </SheetContent>
+        </Sheet>
       </header>
 
       <main className="flex-1 overflow-y-auto px-4 py-6">

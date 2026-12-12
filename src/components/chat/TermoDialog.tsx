@@ -68,15 +68,15 @@ const TermoDialog = ({ sessionId, token, checkKey }: { sessionId: string; token:
 
   return (
     <>
-      <div className="ml-3 flex flex-col items-end">
+      <div className="flex flex-col w-full">
         <Button
           onClick={gerar}
           disabled={!sessionId || !pronto}
           size="lg"
-          className="text-lg font-semibold gap-2"
+          className="w-full justify-start h-14 text-lg font-semibold gap-3"
           title={pronto ? 'Gerar o documento' : faltando.join(' • ') || 'Disponível após a coleta dos dados'}
         >
-          <FileText className="w-6 h-6" /> Gerar Ata / Acordo
+          <FileText className="w-6 h-6" /> Gerar proposta
         </Button>
         {!pronto && (
           <span className="text-sm text-muted-foreground mt-1">Disponível após a coleta dos dados</span>
